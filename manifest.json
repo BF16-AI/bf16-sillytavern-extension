@@ -1,12 +1,19 @@
 {
-  "display_name": "bf16.ai — 1M Context Uncensored LLM Preset",
-  "loading_order": 50,
+  "display_name": "bf16.ai",
+  "loading_order": 100,
   "requires": [],
   "optional": [],
   "js": "index.js",
   "css": "style.css",
   "author": "BF16 Team",
-  "version": "1.0.0",
-  "homePage": "https://bf16.ai/docs/clients/sillytavern",
-  "auto_update": true
+  "version": "1.1.0",
+  "homePage": "https://github.com/BF16-AI/bf16-sillytavern-extension",
+  "auto_update": true,
+  "hooks": {
+    "activate": "onActivate",
+    "enable": "onActivate",
+    "disable": "onDisable",
+    "delete": "onDisable",
+    "clean": "onDisable"
+  }
 }

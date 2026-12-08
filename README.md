@@ -1,36 +1,103 @@
-# bf16.ai Extension for SillyTavern
+# bf16.ai for SillyTavern
 
-One-click preset extension connecting **SillyTavern** to [**bf16.ai**](https://bf16.ai) — 1M-context uncensored frontier models with strict Zero Data Retention (ZDR) and pay-as-you-go pricing below official rates.
+Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections for long-context creative fiction, worldbuilding, multi-turn interactive storytelling, and reasoning workflows.
 
-## Install in SillyTavern (10 Seconds)
+*Note: "bf16" is a brand name, not a numeric precision claim.*
 
-1. Open **SillyTavern** → **Extensions** (stacked blocks icon) → **Install Extension**.
-2. Paste this repository URL:
-   ```
+## Features
+
+- **Native Custom Provider (SillyTavern 1.20.0+):** Registers `bf16.ai` directly inside **API Connections → Chat Completion Source → Custom Providers** using SillyTavern's Custom Provider API v1, with pre-filled endpoint, bearer key policy, suggested models, and live `/v1/models` discovery.
+- **Backward-Compatible Preset Drawer (SillyTavern 1.19.x and earlier):** Provides grouped one-click presets under **Extensions → bf16.ai — 1M Context Models** that configure **Custom (OpenAI-compatible)** with `https://api.bf16.ai/v1` and your selected model ID.
+- **Pure Client-Side UI Extension:** Requires no server plugin, stores or reads no API keys, and never connects automatically.
+- **1M-Token Context & Smart Routers:** Covers all 4 smart routers and 7 open-weight models in the bf16.ai catalog, plus dynamic model discovery on connect.
+
+## Requirements
+
+- SillyTavern `1.20.0+` (recommended, native Custom Provider support) or SillyTavern `1.19.x` (legacy preset drawer).
+- A bf16.ai API key (`sk-bf16-v1-...`): <https://bf16.ai/dashboard/keys>
+
+## Install
+
+1. In SillyTavern, open **Extensions** → **Install Extension**.
+2. Paste this repository URL and confirm:
+   ```text
    https://github.com/BF16-AI/bf16-sillytavern-extension
    ```
-3. Reload SillyTavern, open **Extensions → bf16.ai — 1M Context Uncensored Models**, and click any model preset.
-4. Paste your `sk-bf16-v1-...` API key under **API Connections → Custom API Key** and click **Connect**.
+3. Reload SillyTavern if prompted.
 
-## Supported 1M-Context Models
+## Connect
 
-| Model ID | Context | Input / Cached / Output (per 1M) | Best For |
-| :--- | :---: | :---: | :--- |
-| `moonshotai/kimi-k3.1-pro-uncensored` | 1M | `$2.90 / $0.45 / $9.90` | 2.8T MoE literary prose & deep world-building |
-| `deepseek/deepseek-v4.1-flash-uncensored-fast` | 1M | `$0.28 / $0.055 / $1.12` | Ultra-fast interactive multi-turn prototyping |
-| `deepseek/deepseek-v4.1-flash-uncensored` | 1M | `$0.26 / $0.045 / $1.00` | High-volume long-lorebook continuity |
-| `zai-org/glm-5.3-uncensored` | 1M | `$1.35 / $0.25 / $4.20` | Structured dialogue & multi-step reasoning |
-| `zai-org/glm-5.3-flash-uncensored` | 1M | `$0.30 / $0.065 / $1.12` | Fast multimodal text + image turns |
+### SillyTavern 1.20.0+ (Custom Providers)
 
-## Manual Configuration (Without Extension)
+1. Open **API Connections** and set **API** to **Chat Completion**.
+2. Under **Chat Completion Source**, select **bf16.ai** in the **Custom Providers** group.
+3. Enter your `sk-bf16-v1-...` API key (or pick a saved key).
+4. Click **Connect** to fetch the live model list, then select a model.
 
-- **API**: Chat Completion
-- **Chat Completion Source**: `Custom (OpenAI-compatible)`
-- **Custom Endpoint (Server URL)**: `https://api.bf16.ai/v1` (do **not** append `/chat/completions`)
-- **Full Illustrated Guide**: https://bf16.ai/docs/clients/sillytavern
+### SillyTavern 1.19.x and Earlier (Preset Drawer)
 
-## Privacy & Security
+1. Open **Extensions** → **bf16.ai — 1M Context Models**.
+2. Click any smart router or model button to fill **Custom (OpenAI-compatible)**, `https://api.bf16.ai/v1`, and the model ID.
+3. Open **API Connections**, enter your `sk-bf16-v1-...` API key under **Custom API Key**, and click **Connect**.
 
-- Zero prompt logging or retention on bf16.ai (strict ZDR).
-- All character cards, lorebooks, and chat logs stay strictly on your local machine.
-- License: MIT
+### Manual Configuration (Without Extension)
+
+- **API:** Chat Completion
+- **Chat Completion Source:** `Custom (OpenAI-compatible)`
+- **Custom Endpoint (Server URL):** `https://api.bf16.ai/v1` (do **not** append `/chat/completions`)
+- **Authentication:** `Authorization: Bearer sk-bf16-v1-...`
+
+## Suggested Models
+
+Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-09**:
+
+### Smart Routers
+
+| Model ID | Context | Max Output | Modalities | Description |
+| :--- | :---: | :---: | :---: | :--- |
+| `bf16/auto` | 1,048,576 | 65,536 | Text, Image | Balanced verification index and latency |
+| `bf16/auto:fast` | 1,048,576 | 65,536 | Text, Image | Lowest latency and output cost |
+| `bf16/auto:coding` | 1,048,576 | 65,536 | Text, Image | Highest tool and code adherence |
+| `bf16/auto:reasoning` | 1,048,576 | 65,536 | Text, Image | Verified reasoning-capable models |
+
+### Open-Weight Models (USD per 1M tokens)
+
+| Model ID | Context | Max Output | Modalities | Input / Cached / Output | Best For |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `qwen/qwen4-35b-a3b-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.058 / $0.02 / $0.34` | High-throughput drafts, side prompts, and multimodal tasks |
+| `bf16/deepseek-v4.1-flash-1017-exl3-2.5bpw` | 1,048,576 | 65,536 | Text, Image | `$0.2548 / $0.0441 / $0.98` | Dedicated bf16 1M-context multimodal edition |
+| `deepseek/deepseek-v4.1-flash-uncensored` | 1,048,576 | 130,000 | Text, Image | `$0.26 / $0.045 / $1.00` | Long-lorebook continuity and balanced interactive fiction |
+| `deepseek/deepseek-v4.1-flash-uncensored-fast` | 1,048,576 | 130,000 | Text, Image | `$0.28 / $0.055 / $1.12` | Low-latency multi-turn storytelling and prototyping |
+| `zai-org/glm-5.3-flash-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.30 / $0.065 / $1.12` | Fast multimodal dialogue and structured JSON outputs |
+| `zai-org/glm-5.3-uncensored` | 1,048,576 | 131,072 | Text | `$1.35 / $0.25 / $4.20` | Complex multi-step reasoning and structured narrative planning |
+| `moonshotai/kimi-k3.1-pro-uncensored` | 1,048,576 | 131,072 | Text, Image | `$1.95 / $0.28 / $6.90` | Flagship 2.8T MoE prose, deep worldbuilding, and synthesis |
+
+## Feature Support
+
+- **Model discovery (`/v1/models`):** Yes (also supports keyless `GET /v1/models`).
+- **Streaming (SSE):** Yes.
+- **Tool / function calling:** Yes (`tools`, `tool_choice`).
+- **Vision (image input):** Yes on all smart routers and concrete models except `zai-org/glm-5.3-uncensored` (text-only).
+- **Reasoning (`reasoning_effort`):** Yes.
+- **Structured outputs (`response_format` / JSON schema):** Yes.
+- **Alternative API surfaces:** bf16.ai also supports OpenAI Responses at `https://api.bf16.ai/v1` and Anthropic Messages at `https://api.bf16.ai` (without `/v1`). Account balance and quota inspection are available at `GET https://api.bf16.ai/v1/me`.
+
+## Privacy & Data Handling
+
+- This extension makes **no** network requests of its own and never reads, stores, or logs API keys.
+- When you connect and generate messages in SillyTavern, your selected API key and active request payload are sent directly by SillyTavern to `https://api.bf16.ai/v1`.
+- bf16.ai operates with strict Zero Data Retention (no prompt or response logging/retention).
+- Character cards, lorebooks, presets, and chat history stay on your local SillyTavern installation.
+- Disabling or uninstalling this extension cleanly unregisters the provider while keeping any saved Custom connection settings usable.
+
+## Maintenance & Support
+
+- **Maintainer:** BF16 Team (<https://bf16.ai>)
+- **Documentation:** <https://bf16.ai/docs/clients/sillytavern>
+- **Extension issues & provider questions:** <https://github.com/BF16-AI/bf16-sillytavern-extension/issues>
+- **SillyTavern core issues:** <https://github.com/SillyTavern/SillyTavern/issues>
+- **Last verified:** 2026-12-09 (Custom Provider API v1 against SillyTavern `staging` `custom-providers.js` / `PR #6101`, plus legacy drawer compatibility for SillyTavern `1.19.1`).
+
+## License
+
+[MIT](LICENSE)

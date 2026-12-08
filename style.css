@@ -4,11 +4,20 @@
   gap: 8px;
   padding: 6px 0;
 }
+
+.bf16-st-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
 .bf16-st-models {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
+
 .bf16-st-btn {
   padding: 5px 10px;
   border-radius: 6px;
@@ -18,10 +27,14 @@
   font-size: 12px;
   cursor: pointer;
 }
+
 .bf16-st-btn:hover {
-  border-color: #ffd440;
+  border-color: var(--SmartThemeQuoteColor, #ffd440);
 }
-.bf16-st-status {
+
+.bf16-st-status,
+.bf16-st-links {
   font-size: 12px;
   opacity: 0.85;
+  line-height: 1.45;
 }
