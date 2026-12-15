@@ -34,7 +34,7 @@ const MODEL_GROUPS = Object.freeze([
       },
       {
         id: 'deepseek/deepseek-v4.1-flash-uncensored',
-        label: 'DeepSeek V4.1 Flash · $0.26/$1.00',
+        label: 'DeepSeek V4.1 Flash 1214 · $0.24/$0.90',
       },
       {
         id: 'deepseek/deepseek-v4.1-flash-uncensored-fast',

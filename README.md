@@ -49,16 +49,16 @@ Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections
 
 ## Suggested Models
 
-Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-09**:
+Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-15**:
 
 ### Smart Routers
 
 | Model ID | Context | Max Output | Modalities | Description |
 | :--- | :---: | :---: | :---: | :--- |
-| `bf16/auto` | 1,048,576 | 65,536 | Text, Image | Balanced verification index and latency |
-| `bf16/auto:fast` | 1,048,576 | 65,536 | Text, Image | Lowest latency and output cost |
-| `bf16/auto:coding` | 1,048,576 | 65,536 | Text, Image | Highest tool and code adherence |
-| `bf16/auto:reasoning` | 1,048,576 | 65,536 | Text, Image | Verified reasoning-capable models |
+| `bf16/auto` | 1,048,576 | 131,072 | Text, Image | Balanced verification index and latency |
+| `bf16/auto:fast` | 1,048,576 | 131,072 | Text, Image | Lowest latency and output cost |
+| `bf16/auto:coding` | 1,048,576 | 131,072 | Text, Image | Highest tool and code adherence |
+| `bf16/auto:reasoning` | 1,048,576 | 131,072 | Text, Image | Verified reasoning-capable models |
 
 ### Open-Weight Models (USD per 1M tokens)
 
@@ -66,8 +66,8 @@ Live pricing and additions are always served via `GET https://api.bf16.ai/v1/mod
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `qwen/qwen4-35b-a3b-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.058 / $0.02 / $0.34` | High-throughput drafts, side prompts, and multimodal tasks |
 | `bf16/deepseek-v4.1-flash-1017-exl3-2.5bpw` | 1,048,576 | 65,536 | Text, Image | `$0.2548 / $0.0441 / $0.98` | Dedicated bf16 1M-context multimodal edition |
-| `deepseek/deepseek-v4.1-flash-uncensored` | 1,048,576 | 130,000 | Text, Image | `$0.26 / $0.045 / $1.00` | Long-lorebook continuity and balanced interactive fiction |
-| `deepseek/deepseek-v4.1-flash-uncensored-fast` | 1,048,576 | 130,000 | Text, Image | `$0.28 / $0.055 / $1.12` | Low-latency multi-turn storytelling and prototyping |
+| `deepseek/deepseek-v4.1-flash-uncensored` (1214) | 1,048,576 | 131,072 | Text, Image | `$0.24 / $0.045 / $0.90` | Long-lorebook continuity, parallel tool calling, and balanced interactive fiction |
+| `deepseek/deepseek-v4.1-flash-uncensored-fast` | 1,048,576 | 131,072 | Text, Image | `$0.28 / $0.055 / $1.12` | Low-latency multi-turn storytelling and prototyping |
 | `zai-org/glm-5.3-flash-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.30 / $0.065 / $1.12` | Fast multimodal dialogue and structured JSON outputs |
 | `zai-org/glm-5.3-uncensored` | 1,048,576 | 131,072 | Text | `$1.35 / $0.25 / $4.20` | Complex multi-step reasoning and structured narrative planning |
 | `moonshotai/kimi-k3.1-pro-uncensored` | 1,048,576 | 131,072 | Text, Image | `$1.95 / $0.28 / $6.90` | Flagship 2.8T MoE prose, deep worldbuilding, and synthesis |
