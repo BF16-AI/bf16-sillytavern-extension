@@ -3,6 +3,7 @@
 const PROVIDER_ID = 'bf16';
 const PROVIDER_LABEL = 'bf16.ai';
 const API_BASE_URL = 'https://api.bf16.ai/v1';
+const CLI_MANIFEST_URL = `${API_BASE_URL}/cli-manifest.json`;
 const DOCS_URL = 'https://bf16.ai/docs/clients/sillytavern';
 const KEYS_URL = 'https://bf16.ai/dashboard/keys';
 const PRICING_URL = 'https://bf16.ai/pricing';
@@ -10,8 +11,9 @@ const SUPPORT_URL = 'https://github.com/BF16-AI/bf16-sillytavern-extension/issue
 const DRAWER_ID = 'bf16_st_drawer';
 const STATUS_ID = 'bf16_st_status';
 const LOG_PREFIX = '[bf16.ai]';
+const MANIFEST_TTL_MS = 5 * 60 * 1000;
 
-const MODEL_GROUPS = Object.freeze([
+const FALLBACK_MODEL_GROUPS = Object.freeze([
   {
     heading: 'Smart Routers (1M context)',
     models: [
@@ -56,31 +58,117 @@ const MODEL_GROUPS = Object.freeze([
   },
 ]);
 
-const SUGGESTED_MODELS = Object.freeze(
-  MODEL_GROUPS.flatMap((group) =>
+function flattenGroups(groups) {
+  return groups.flatMap((group) =>
     group.models.map(({ id, label }) => Object.freeze({ id, label })),
-  ),
-);
+  );
+}
 
-const PROVIDER_DEFINITION = Object.freeze({
-  label: PROVIDER_LABEL,
-  defaults: Object.freeze({
-    custom_url: API_BASE_URL,
-    custom_model: 'bf16/auto',
-    custom_include_headers: '',
-    custom_include_body: '',
-    custom_exclude_body: '',
-    custom_prompt_post_processing: '',
-  }),
-  models: Object.freeze({
-    mode: 'discover',
-    suggestions: SUGGESTED_MODELS,
-  }),
-  auth: Object.freeze({ mode: 'bearer', required: true }),
-  documentationUrl: DOCS_URL,
-  supportUrl: SUPPORT_URL,
-  note: 'Get an API key (sk-bf16-v1-...) at bf16.ai/dashboard/keys. Click Connect to load the live /v1/models catalog.',
-});
+let activeModelGroups = FALLBACK_MODEL_GROUPS;
+const SUGGESTED_MODELS = [...flattenGroups(FALLBACK_MODEL_GROUPS)];
+
+let cachedManifest = null;
+let cachedManifestAt = 0;
+
+export function buildModelGroupsFromManifest(manifest) {
+  if (!manifest || !Array.isArray(manifest.models) || manifest.models.length === 0) {
+    return null;
+  }
+  const routers = [];
+  const concrete = [];
+
+  for (const m of manifest.models) {
+    if (!m || typeof m.id !== 'string' || !m.id.trim()) continue;
+    if (m.is_router || m.id.startsWith('bf16/auto')) {
+      routers.push({
+        id: m.id,
+        label: m.name || m.id,
+      });
+    } else {
+      const p = m.pricing_per_million;
+      const priceSuffix =
+        p && typeof p.input === 'number' && typeof p.output === 'number'
+          ? ` · $${p.input}/$${p.output}`
+          : '';
+      const shortName = (m.name || m.id).replace(/\s*\(Uncensored\)\s*$/i, '').trim();
+      concrete.push({
+        id: m.id,
+        label: `${shortName}${priceSuffix}`,
+      });
+    }
+  }
+
+  const groups = [];
+  if (routers.length > 0) {
+    groups.push({
+      heading: 'Smart Routers (1M context)',
+      models: routers,
+    });
+  }
+  if (concrete.length > 0) {
+    groups.push({
+      heading: 'Open-Weight Models (live · per 1M input/output USD)',
+      models: concrete,
+    });
+  }
+  return groups.length > 0 ? groups : null;
+}
+
+export async function fetchCliManifest({
+  timeoutMs = 3000,
+  forceRefresh = false,
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  if (typeof fetchImpl !== 'function') return null;
+  const now = Date.now();
+  if (!forceRefresh && cachedManifest && now - cachedManifestAt < MANIFEST_TTL_MS) {
+    return cachedManifest;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, 3000));
+  try {
+    const res = await fetchImpl(CLI_MANIFEST_URL, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json || typeof json !== 'object' || !Array.isArray(json.models) || json.models.length === 0) {
+      return null;
+    }
+    cachedManifest = json;
+    cachedManifestAt = Date.now();
+    return json;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function buildProviderDefinition() {
+  return Object.freeze({
+    label: PROVIDER_LABEL,
+    defaults: Object.freeze({
+      custom_url: API_BASE_URL,
+      custom_model: cachedManifest?.defaults?.router || 'bf16/auto',
+      custom_include_headers: '',
+      custom_include_body: '',
+      custom_exclude_body: '',
+      custom_prompt_post_processing: '',
+    }),
+    models: Object.freeze({
+      mode: 'discover',
+      suggestions: SUGGESTED_MODELS,
+    }),
+    auth: Object.freeze({ mode: 'bearer', required: true }),
+    documentationUrl: DOCS_URL,
+    supportUrl: SUPPORT_URL,
+    note: 'Get an API key (sk-bf16-v1-...) at bf16.ai/dashboard/keys. Click Connect to load the live /v1/models catalog.',
+  });
+}
 
 let providerHandle = null;
 let extensionDisabled = false;
@@ -171,7 +259,7 @@ function buildDrawerContent(isNativeMode) {
   );
   content.append(status);
 
-  for (const group of MODEL_GROUPS) {
+  for (const group of activeModelGroups) {
     const label = document.createElement('div');
     label.className = 'bf16-st-group-title';
     label.textContent = group.heading;
@@ -196,7 +284,7 @@ function buildDrawerContent(isNativeMode) {
   return content;
 }
 
-function mountDrawer() {
+function mountDrawer(forceRerender = false) {
   if (extensionDisabled || typeof document === 'undefined') {
     return;
   }
@@ -212,7 +300,7 @@ function mountDrawer() {
   const targetMode = isNativeMode ? 'native' : 'legacy';
   const existing = document.getElementById(DRAWER_ID);
   if (existing) {
-    if (existing.dataset.mode === targetMode) {
+    if (!forceRerender && existing.dataset.mode === targetMode) {
       return;
     }
     const oldContent = existing.querySelector('.inline-drawer-content');
@@ -245,19 +333,29 @@ function mountDrawer() {
   container.append(wrapper);
 }
 
+async function hydrateModelsFromManifest() {
+  const manifest = await fetchCliManifest({ timeoutMs: 3000 });
+  const nextGroups = buildModelGroupsFromManifest(manifest);
+  if (!nextGroups) return;
+  activeModelGroups = nextGroups;
+  SUGGESTED_MODELS.splice(0, SUGGESTED_MODELS.length, ...flattenGroups(nextGroups));
+  if (!extensionDisabled) {
+    mountDrawer(true);
+  }
+}
+
 function scheduleDrawerMount() {
   if (extensionDisabled || typeof document === 'undefined') {
     return;
   }
   if (typeof jQuery !== 'undefined') {
     jQuery(() => mountDrawer());
-    return;
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountDrawer, { once: true });
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => mountDrawer(), { once: true });
   } else {
     mountDrawer();
   }
+  void hydrateModelsFromManifest();
 }
 
 function removeDrawer() {
@@ -274,7 +372,7 @@ export function onActivate() {
   const customProviders = context?.customProviders;
   if (!providerHandle && customProviders && customProviders.apiVersion === 1) {
     try {
-      providerHandle = customProviders.register(PROVIDER_ID, PROVIDER_DEFINITION);
+      providerHandle = customProviders.register(PROVIDER_ID, buildProviderDefinition());
     } catch (error) {
       console.error(`${LOG_PREFIX} Failed to register custom provider:`, error);
     }
@@ -294,4 +392,6 @@ export function onDisable() {
   removeDrawer();
 }
 
-scheduleDrawerMount();
+if (typeof document !== 'undefined') {
+  scheduleDrawerMount();
+}
