@@ -27,20 +27,16 @@ const FALLBACK_MODEL_GROUPS = Object.freeze([
     heading: 'Open-Weight Models (1M context · per 1M input/output USD)',
     models: [
       {
-        id: 'qwen/qwen4-35b-a3b-uncensored',
-        label: 'Qwen4 35B-A3B · $0.058/$0.34',
-      },
-      {
-        id: 'bf16/deepseek-v4.1-flash-1017-exl3-2.5bpw',
-        label: 'DeepSeek V4.1 Flash EXL3 2.5bpw · $0.2548/$0.98',
-      },
-      {
         id: 'deepseek/deepseek-v4.1-flash-uncensored',
         label: 'DeepSeek V4.1 Flash 1214 · $0.24/$0.90',
       },
       {
         id: 'deepseek/deepseek-v4.1-flash-uncensored-fast',
-        label: 'DeepSeek V4.1 Flash Fast · $0.28/$1.12',
+        label: 'DeepSeek V4.1 Flash 1214 Fast · ~200+ tok/s · $0.28/$1.12',
+      },
+      {
+        id: 'qwen/qwen4-35b-a3b-uncensored',
+        label: 'Qwen4 35B-A3B · $0.058/$0.34',
       },
       {
         id: 'zai-org/glm-5.3-flash-uncensored',
