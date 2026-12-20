@@ -49,7 +49,7 @@ Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections
 
 ## Suggested Models
 
-Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-16**:
+Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-20**:
 
 ### Smart Routers
 
@@ -64,12 +64,14 @@ Live pricing and additions are always served via `GET https://api.bf16.ai/v1/mod
 
 | Model ID | Context | Max Output | Modalities | Input / Cached / Output | Best For |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `deepseek/deepseek-v4.1-flash-uncensored` (1214) | 1,048,576 | 131,072 | Text, Image | `$0.24 / $0.045 / $0.90` | Long-lorebook continuity, parallel tool calling, and balanced interactive fiction |
+| `deepseek/deepseek-v4.1-flash-uncensored` (1214) | 1,048,576 | 131,072 | Text, Image | `$0.14 / $0.045 / $0.55` | Long-lorebook continuity, parallel tool calling, and balanced interactive fiction |
 | `deepseek/deepseek-v4.1-flash-uncensored-fast` (1214 Fast) | 1,048,576 | 131,072 | Text, Image | `$0.28 / $0.055 / $1.12` | ~200+ tok/s (~3× faster decode on 1214 weights) for low-latency storytelling and rapid iteration |
 | `qwen/qwen4-35b-a3b-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.058 / $0.02 / $0.34` | High-throughput drafts, side prompts, and multimodal tasks |
 | `zai-org/glm-5.3-flash-uncensored` | 1,048,576 | 131,072 | Text, Image | `$0.30 / $0.065 / $1.12` | Fast multimodal dialogue and structured JSON outputs |
 | `zai-org/glm-5.3-uncensored` | 1,048,576 | 131,072 | Text | `$1.35 / $0.25 / $4.20` | Complex multi-step reasoning and structured narrative planning |
 | `moonshotai/kimi-k3.1-pro-uncensored` | 1,048,576 | 131,072 | Text, Image | `$1.95 / $0.28 / $6.90` | Flagship 2.8T MoE prose, deep worldbuilding, and synthesis |
+
+*\*DeepSeek V4.1 Flash 1214 base uncached input/output (`$0.14/$0.55`) is priced below DeepSeek Official Peak (`$0.30/$1.20`) and Off-Peak (`$0.15/$0.60`) uncached list rates 24/7; cached input (`$0.045/1M`) is priced separately. See the full [pricing disclosure](https://bf16.ai/pricing#pricing-footnote).*
 
 ## Feature Support
 
