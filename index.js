@@ -251,7 +251,7 @@ function buildDrawerContent(isNativeMode) {
   status.append(
     document.createTextNode('One-click Custom (OpenAI-compatible) preset for '),
     Object.assign(document.createElement('code'), { textContent: API_BASE_URL }),
-    document.createTextNode(' (1M context · strict zero data retention).'),
+    document.createTextNode(' (1M context · zero prompt retention).'),
   );
   content.append(status);
 

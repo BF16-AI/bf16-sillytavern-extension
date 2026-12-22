@@ -8,7 +8,7 @@ Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections
 
 - **Native Custom Provider (SillyTavern 1.20.0+):** Registers `bf16.ai` directly inside **API Connections → Chat Completion Source → Custom Providers** using SillyTavern's Custom Provider API v1, with pre-filled endpoint, bearer key policy, suggested models, and live `/v1/models` discovery.
 - **Backward-Compatible Preset Drawer (SillyTavern 1.19.x and earlier):** Provides grouped one-click presets under **Extensions → bf16.ai — 1M Context Models** that configure **Custom (OpenAI-compatible)** with `https://api.bf16.ai/v1` and your selected model ID.
-- **Pure Client-Side UI Extension:** Requires no server plugin, stores or reads no API keys, and never connects automatically.
+- **Pure Client-Side UI Extension:** Requires no server plugin, never reads or stores API keys, and never connects your SillyTavern API session automatically (on load, it only fetches the public unauthenticated `/v1/cli-manifest.json` catalog to refresh suggested models and pricing, with an offline built-in fallback).
 - **1M-Token Context & Smart Routers:** Covers all 4 smart routers and 6 open-weight models in the bf16.ai catalog, plus dynamic model discovery on connect.
 
 ## Requirements
@@ -49,7 +49,7 @@ Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections
 
 ## Suggested Models
 
-Live pricing and additions are always served via `GET https://api.bf16.ai/v1/models` and published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-20**:
+On load, the extension fetches the public `GET https://api.bf16.ai/v1/cli-manifest.json` catalog to refresh suggested model labels and pricing (falling back to the built-in list if unreachable); live model discovery on **Connect** uses `GET https://api.bf16.ai/v1/models`, and full pricing is published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-20**:
 
 ### Smart Routers
 
@@ -85,11 +85,12 @@ Live pricing and additions are always served via `GET https://api.bf16.ai/v1/mod
 
 ## Privacy & Data Handling
 
-- This extension makes **no** network requests of its own and never reads, stores, or logs API keys.
-- When you connect and generate messages in SillyTavern, your selected API key and active request payload are sent directly by SillyTavern to `https://api.bf16.ai/v1`.
-- bf16.ai operates with strict Zero Data Retention (no prompt or response logging/retention).
-- Character cards, lorebooks, presets, and chat history stay on your local SillyTavern installation.
-- Disabling or uninstalling this extension cleanly unregisters the provider while keeping any saved Custom connection settings usable.
+- **Extension network activity (public catalog fetch only):** On load and activation, the only outbound network endpoint this extension requests on its own is an unauthenticated `GET https://api.bf16.ai/v1/cli-manifest.json` (`Accept: application/json`, 3-second timeout, cached in memory for 5 minutes) to refresh suggested model IDs and displayed pricing labels. That request sends no API key, no `Authorization` header, no cookies, and no chat or user data; if offline or unreachable, the extension falls back to its built-in model list.
+- **No other extension requests & no key access:** This extension makes no other network requests (no telemetry, analytics, or background API connections) and never reads, stores, transmits, or logs your API keys or chat content. Links rendered in the drawer (`API keys`, `Pricing`, `Setup guide`) and provider metadata are passive links opened only if you click them.
+- **Requests sent by SillyTavern:** When you explicitly click **Connect** or generate messages in SillyTavern, SillyTavern itself—not this extension—sends `GET https://api.bf16.ai/v1/models` and `POST https://api.bf16.ai/v1/chat/completions` directly to `https://api.bf16.ai/v1` with your configured API key and active request payload.
+- **bf16.ai data retention ([Privacy Policy](https://bf16.ai/legal/privacy)):** Inference prompts and completions are processed transiently in volatile memory and are **not retained** (0 seconds on bf16 storage; no prompt, system instruction, tool payload, reasoning trace, or completion logging). Non-content operational and abuse-prevention telemetry (such as request ID, token counts, latency, HTTP status, model slug, policy-category error codes, and keyed `end_user_hash`) is retained for up to **90 days**, and statutory accounting and billing ledgers are retained for **7 years**.
+- **Local SillyTavern data:** Character cards, lorebooks, presets, and chat history stay on your local SillyTavern installation.
+- **Clean uninstall:** Disabling or uninstalling this extension cleanly unregisters the provider while keeping any saved Custom connection settings usable.
 
 ## Maintenance & Support
 
