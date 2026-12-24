@@ -47,6 +47,10 @@ const FALLBACK_MODEL_GROUPS = Object.freeze([
         label: 'GLM-5.3 Flagship · $1.35/$4.20',
       },
       {
+        id: 'zai-org/glm-5.4-uncensored',
+        label: 'GLM-5.4 · slower than GLM-5.3 · $2.00/$4.40',
+      },
+      {
         id: 'moonshotai/kimi-k3.1-pro-uncensored',
         label: 'Kimi K3.1 Pro · $1.95/$6.90',
       },
