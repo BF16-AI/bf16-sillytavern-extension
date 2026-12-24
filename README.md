@@ -49,7 +49,7 @@ Adds [**bf16.ai**](https://bf16.ai) to SillyTavern's Chat Completion connections
 
 ## Suggested Models
 
-On load, the extension fetches the public `GET https://api.bf16.ai/v1/cli-manifest.json` catalog to refresh suggested model labels and pricing (falling back to the built-in list if unreachable); live model discovery on **Connect** uses `GET https://api.bf16.ai/v1/models`, and full pricing is published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-20**:
+On load, the extension fetches the public `GET https://api.bf16.ai/v1/cli-manifest.json` catalog to refresh suggested model labels and pricing (falling back to the built-in list if unreachable); live model discovery on **Connect** uses `GET https://api.bf16.ai/v1/models`, and full pricing is published at <https://bf16.ai/pricing>. Snapshot below verified **2026-12-24**:
 
 ### Smart Routers
 
