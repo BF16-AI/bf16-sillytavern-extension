@@ -28,11 +28,11 @@ const FALLBACK_MODEL_GROUPS = Object.freeze([
     models: [
       {
         id: 'deepseek/deepseek-v4.1-flash-uncensored',
-        label: 'DeepSeek V4.1 Flash 1214 · $0.14/$0.55',
+        label: 'DeepSeek V4.1 Flash 1214 · $0.0765/$0.342',
       },
       {
         id: 'deepseek/deepseek-v4.1-flash-uncensored-fast',
-        label: 'DeepSeek V4.1 Flash 1214 Fast · ~200+ tok/s · $0.28/$1.12',
+        label: 'DeepSeek V4.1 Flash 1214 Fast · ~200+ tok/s · $0.108/$0.405',
       },
       {
         id: 'qwen/qwen4-35b-a3b-uncensored',
